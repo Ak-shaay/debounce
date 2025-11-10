@@ -1,23 +1,41 @@
-import logo from './logo.svg';
 import './App.css';
+import { useState, useMemo } from 'react';
 
 function App() {
+  const [search, setSearch] = useState("");
+
+  const debounce = (fn, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        fn(...args);
+      }, delay);
+    };
+  };
+
+  const handleChange = (value) => {
+    console.log("Searched for: ", value);
+  };
+
+  // useMemo ensures debounce function is stable and not recreated on each render
+  const debouncedSearch = useMemo(
+    () => debounce(handleChange, 300),
+    []
+  );
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <label>Debounce search</label>
+      <input
+        type="text"
+        value={search}
+        onChange={(e) => {
+          const value = e.target.value;
+          setSearch(value);
+          debouncedSearch(value);
+        }}
+      />
     </div>
   );
 }
